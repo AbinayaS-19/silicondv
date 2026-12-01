@@ -1477,6 +1477,14 @@ Abinaya Senthil" />
           <p class="resource-takeaway"><strong>Keep:</strong> innovate where it removes clerical work, and keep your judgement for everything else.</p>
           <a href="#article-innovation">Read the six technologies</a>
         </article>
+        <article class="resource" data-topic="strategy" data-search="ai agents verification regression failures triage debug clustering logs judgement spec intent corner cases">
+          <div class="resource-meta"><span>Strategy</span><span>AI agents</span></div>
+          <h3>AI agents in DV: who does what now</h3>
+          <p>Agents are good at the volume work in a regression: clustering logs, first pass triage, summarising change. Engineers still own spec intent, wrong reason passes and corner case decisions. Here is a simple way to divide the work.</p>
+          <p class="resource-example"><strong>Try this:</strong> take your last regression and sort every task into volume work or judgement work before you automate anything.</p>
+          <p class="resource-takeaway"><strong>Keep:</strong> let the agent shorten the time to the right problem, and keep the decision with the engineer.</p>
+          <a href="#article-ai-agents">Read who does what</a>
+        </article>
       </div>
       <p class="empty" id="empty-state" hidden>No notes match that search. Try a shorter concept such as “reset”, “UVM” or “coverage”.</p>
     </section>
@@ -1857,6 +1865,28 @@ base_driver::type_id::set_inst_override(
         <article class="insight-card"><span class="label">Failure modes</span><h3>Fluent code is not the same as correct verification.</h3><p>AI often produces something plausible before it produces something precise. It can invent signal names, misunderstand a reset convention, overconstrain random stimulus or write an assertion with the wrong cycle semantics.</p><p>I treat every generated line as an unreviewed suggestion. If I cannot explain what requirement it checks and make it fail on purpose, it does not belong in the bench.</p></article>
       </div>
       <div class="lab-note"><strong>A small rule from the lab</strong><p>Ask the model to state its assumptions before it writes code. The assumptions are often more useful than the first answer, and they give you something concrete to challenge.</p></div>
+        <article class="article" id="article-ai-agents">
+          <header class="article-heading"><strong>AI agents in DV: who does what now</strong><span>AI IN VERIFICATION</span></header>
+          <div class="article-body">
+            <div class="reference-copy">
+              <p>Everyone in verification is asking the same question this year. Will AI agents replace verification engineers? I spent time this year building an AI debug agent for regression failures, so here is what I learned from doing it instead of debating it. A nightly regression can return hundreds of failures. Most of them are not hundreds of different bugs. They are a small number of real problems repeated across tests, seeds and configurations, mixed with setup issues, stale tests and known failures. Before anyone can fix a bug, someone has to do the volume work.</p>
+              <h4>What the agent is good at</h4>
+              <p>Clustering failures. The agent groups logs by error signature, failing assertion, test name and common signals, so hundreds of lines become a short list of likely problems. It is pattern matching over volume, and machines are better at volume than we are.</p>
+              <p>First pass triage. The agent reads a failing test and suggests where to look first. It does not prove the root cause. It saves the engineer from starting with a blank page. It can also summarise what changed between two regressions, what is new, what disappeared, and what has failed before.</p>
+              <h4>What the engineer must still own</h4>
+              <p>Spec intent. A specification can be followed word for word and still be misunderstood. The engineer has to know what the design was meant to do, not only what a single sentence says.</p>
+              <p>A pass for the wrong reason. A test can pass because the checker never fired, the stimulus never reached the corner, or an assertion was vacuous. Spotting that is verification work at its core. That is judgement, and judgement comes from having been burned by real silicon.</p>
+              <p>Corner case selection and closure. Time is always limited. Choosing which corner deserves a week of work, and deciding when the evidence is strong enough to sign off, are senior decisions with real cost on both sides.</p>
+              <h4>A simple way to divide the work</h4>
+              <p>Step one, let the agent cluster and summarise. Step two, let the engineer confirm or reject the grouping by reading the actual failure. Step three, let the engineer decide the next action: debug the design, fix the test, fix the checker, or park it as a known issue with a clear reason. Step four, record the decision, not just the result, so the next regression learns from it.</p>
+              <h4>Common mistakes</h4>
+              <p>Treating the agent output as a verdict. It is a first draft of triage, and it still needs a human check. Giving the agent no context: with no spec notes, no known issue list and no change history, it will group by surface similarity and miss the point. Measuring success only by time saved: if triage is faster but wrong passes slip through, nothing was saved.</p>
+              <p class="key-takeaway"><strong>Key takeaway:</strong> agents do not remove the verification engineer. They remove the volume work that used to hide the real job. When triage takes an hour instead of two days, the only thing left is the thinking, and the thinking was always the job.</p>
+              <p><strong>Practice question:</strong> you get 240 failures overnight and the agent groups them into 6 clusters. One cluster has 180 failures with the same assertion. Where do you start, what do you check before you call it one bug, and what would make you split the cluster? Write your answer before you open the logs in detail. That order is the skill.</p>
+            </div>
+          </div>
+        </article>
+
     </section>
 
     <section class="section page-panel" id="reference" data-page="reference" aria-labelledby="reference-title" hidden>
@@ -2216,7 +2246,8 @@ Abinaya Senthil" />
         'article-uvm': 'reference', 'article-sva': 'reference', 'article-coverage': 'reference', 'article-cdc': 'reference',
         'iq-fundamentals': 'interview', 'iq-sv': 'interview', 'iq-uvm': 'interview', 'iq-sva': 'interview', 'iq-cdc': 'interview', 'iq-coverage': 'interview', 'iq-scenarios': 'interview',
         'uvm-architecture': 'uvm', 'uvm-phases': 'uvm', 'uvm-sequences': 'uvm', 'uvm-tlm': 'uvm', 'uvm-factory': 'uvm', 'uvm-ral': 'uvm', 'uvm-bringup': 'uvm', 'uvm-interviews': 'uvm',
-        'spec-001': 'open-specs', 'spec-002': 'open-specs', 'spec-003': 'open-specs', 'spec-004': 'open-specs', 'spec-005': 'open-specs'
+        'spec-001': 'open-specs', 'spec-002': 'open-specs', 'spec-003': 'open-specs', 'spec-004': 'open-specs', 'spec-005': 'open-specs',
+        'article-ai-agents': 'ai-verification'
       };
 
       function resolvePage(hash) {
