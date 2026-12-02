@@ -1219,6 +1219,11 @@ Abinaya Senthil" />
           <p>Work through 43 coding problems in SystemVerilog, assertions and UVM, and keep nine guides and cheat sheets that engineers actually use.</p>
           <span class="topic-card-action">Enter the lab</span>
         </a>
+        <a class="topic-card" href="#flash-news" style="--card-number:'12'">
+          <span class="topic-card-number">Short news, with a view</span><h2>Semiconductor Flash News</h2>
+          <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. First story: Siemens to acquire Breker Verification Systems.</p>
+          <span class="topic-card-action">Read the first story</span>
+        </a>
         <a class="topic-card" href="#contact" style="--card-number:'10'">
           <span class="topic-card-number">Start a conversation</span><h2>Contact</h2>
           <p>Have a verification question, a topic you want me to cover or an idea worth discussing? Send me a note.</p>
@@ -1484,6 +1489,13 @@ Abinaya Senthil" />
           <p class="resource-example"><strong>Try this:</strong> take your last regression and sort every task into volume work or judgement work before you automate anything.</p>
           <p class="resource-takeaway"><strong>Keep:</strong> let the agent shorten the time to the right problem, and keep the decision with the engineer.</p>
           <a href="#article-ai-agents">Read who does what</a>
+        </article>
+        <article class="resource" data-topic="strategy" data-search="siemens breker acquisition soc verification system vip test suite synthesis news flash">
+          <div class="resource-meta"><span>Flash News</span><span>SoC verification</span></div>
+          <h3>Siemens to acquire Breker Verification Systems</h3>
+          <p>Siemens signed an agreement on November 17, 2026 to acquire Breker Verification Systems. The deal moves system level verification into the Siemens EDA portfolio, and it is worth reading for what it says about where verification work is heading.</p>
+          <p class="resource-takeaway"><strong>Keep:</strong> a generated scenario is useful only if it can fail on purpose. Ask that of any new tool before you trust its coverage.</p>
+          <a href="#article-breker-siemens">Read the story</a>
         </article>
       </div>
       <p class="empty" id="empty-state" hidden>No notes match that search. Try a shorter concept such as “reset”, “UVM” or “coverage”.</p>
@@ -1889,6 +1901,34 @@ base_driver::type_id::set_inst_override(
 
     </section>
 
+    <section class="section page-panel" id="flash-news" data-page="flash-news" aria-labelledby="flash-news-title" hidden>
+      <div class="section-head">
+        <h2 id="flash-news-title">Semiconductor Flash News.</h2>
+        <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. Each story names the facts first, then the view from the bench.</p>
+      </div>
+      <div class="article-stack">
+        <article class="article" id="article-breker-siemens">
+          <header class="article-heading"><strong>Siemens to acquire Breker Verification Systems</strong><span>SEMICONDUCTOR FLASH NEWS</span></header>
+          <div class="article-body">
+            <div class="reference-copy">
+              <p>December 2, 2026. Siemens signed an agreement on November 17, 2026 to acquire Breker Verification Systems, Inc. The transaction is expected to close in December 2026, subject to customary closing conditions. Financial terms were not disclosed.</p>
+              <h4>Who Breker is</h4>
+              <p>Breker was founded in 2003 by Adnan and Maheen Hamid and is based in San Jose, California. It builds synthesis and system VIP technology that automates the creation of verification scenarios, so engineering teams can validate the interactions across processors, memory subsystems, interconnects, software workloads and IP blocks. That is the part of a system on chip that is hardest to cover by hand, because the interesting behavior lives between blocks rather than inside any one of them.</p>
+              <h4>Why Siemens wants it</h4>
+              <p>The acquisition expands the Siemens EDA AI assisted verification portfolio and scales verification from IP level to full system on chip level. Breker will sit beside the Questa One portfolio, and Siemens pairs the move with its planned acquisition of Lauterbach, connecting semiconductor design and verification with embedded software development. Siemens says the combined portfolio will support AI, high performance computing, automotive and other markets, and designs built around AI, Arm and RISC-V CPUs.</p>
+              <h4>What it means for the verification engineer</h4>
+              <p>The deal is a sign of where the work is moving. System on chip architectures are larger, more software driven and more heterogeneous, and the failures that matter now live in the interactions: hardware components, power management, security and software together. A tool that synthesizes system level scenarios is genuinely useful here, because no team can hand write every crossing between those worlds.</p>
+              <p>But the same question I ask of my own checkers applies to any generated scenario. Can it fail on purpose? If a scenario passes no matter what the design does, it has not verified anything. It has only made the report greener. The teams that get value from this kind of automation will be the ones who keep asking that question, and who prove their coverage was earned rather than reported.</p>
+              <h4>A personal note</h4>
+              <p>I know Breker chief executive Dave Kelf. He sent me the DVCon panel abstract in October with me listed as a panelist, and I look forward to DVCon in March. Congratulations to Dave and the Breker team. As Dave put it in the announcement, joining Siemens allows Breker to scale its system VIP and test suite synthesis verification technologies globally, across multiple industry segments. I look forward to seeing what this technology does with the reach of Siemens behind it.</p>
+              <p class="key-takeaway"><strong>Key takeaway:</strong> verification is moving up a level, from proving blocks to proving the system those blocks form together. The tools are catching up. The judgement about what counts as proof still belongs to the engineer.</p>
+              <p>Source: Siemens press release, November 17, 2026. <a href="https://news.siemens.com/es-es/siemens-to-acquire-breker-verification-systems/" target="_blank" rel="noopener noreferrer">Read the Siemens announcement</a></p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="section page-panel" id="reference" data-page="reference" aria-labelledby="reference-title" hidden>
       <span class="chapter-mark" aria-hidden="true">VII</span>
       <svg class="circuit-rule" viewBox="0 0 280 28" aria-hidden="true"><path d="M1 14h44l9-9h46l14 18h53l12-9h100" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="45" cy="14" r="3" fill="var(--bg)" stroke="currentColor"/><circle cx="100" cy="5" r="3" fill="var(--bg)" stroke="currentColor"/><circle cx="167" cy="23" r="3" fill="var(--bg)" stroke="currentColor"/></svg>
@@ -2234,6 +2274,7 @@ Abinaya Senthil" />
         uvm: 'UVM Learning Guide',
         'open-specs': 'Open Spec Library',
         'ai-verification': 'AI in Verification',
+        'flash-news': 'Semiconductor Flash News',
         library: 'Library',
         reference: 'Quick Reference',
         practice: 'Practice Workshop',
@@ -2247,7 +2288,8 @@ Abinaya Senthil" />
         'iq-fundamentals': 'interview', 'iq-sv': 'interview', 'iq-uvm': 'interview', 'iq-sva': 'interview', 'iq-cdc': 'interview', 'iq-coverage': 'interview', 'iq-scenarios': 'interview',
         'uvm-architecture': 'uvm', 'uvm-phases': 'uvm', 'uvm-sequences': 'uvm', 'uvm-tlm': 'uvm', 'uvm-factory': 'uvm', 'uvm-ral': 'uvm', 'uvm-bringup': 'uvm', 'uvm-interviews': 'uvm',
         'spec-001': 'open-specs', 'spec-002': 'open-specs', 'spec-003': 'open-specs', 'spec-004': 'open-specs', 'spec-005': 'open-specs',
-        'article-ai-agents': 'ai-verification'
+        'article-ai-agents': 'ai-verification',
+        'article-breker-siemens': 'flash-news'
       };
 
       function resolvePage(hash) {
