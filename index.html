@@ -1221,7 +1221,7 @@ Abinaya Senthil" />
         </a>
         <a class="topic-card" href="#flash-news" style="--card-number:'12'">
           <span class="topic-card-number">Short news, with a view</span><h2>Semiconductor Flash News</h2>
-          <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. First story: Siemens to acquire Breker Verification Systems.</p>
+          <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. Latest story: Siemens to acquire Lauterbach.</p>
           <span class="topic-card-action">Read the first story</span>
         </a>
         <a class="topic-card" href="#contact" style="--card-number:'10'">
@@ -1489,6 +1489,13 @@ Abinaya Senthil" />
           <p class="resource-example"><strong>Try this:</strong> take your last regression and sort every task into volume work or judgement work before you automate anything.</p>
           <p class="resource-takeaway"><strong>Keep:</strong> let the agent shorten the time to the right problem, and keep the decision with the engineer.</p>
           <a href="#article-ai-agents">Read who does what</a>
+        </article>
+        <article class="resource" data-topic="strategy" data-search="siemens lauterbach acquisition debug trace embedded software hardware assisted verification shift left news flash">
+          <div class="resource-meta"><span>Flash News</span><span>Hardware software verification</span></div>
+          <h3>Siemens to acquire Lauterbach</h3>
+          <p>Siemens signed an agreement on November 30, 2026 to acquire Lauterbach, the debug and trace specialist behind TRACE32. The plan joins hardware assisted verification with embedded software debug in one workflow, so software can be verified before the physical chip exists.</p>
+          <p class="resource-takeaway"><strong>Keep:</strong> trace tells you what the software saw, and verification tells you what the hardware did. The expensive bugs live between those two records.</p>
+          <a href="#article-lauterbach-siemens">Read the story</a>
         </article>
         <article class="resource" data-topic="strategy" data-search="siemens breker acquisition soc verification system vip test suite synthesis news flash">
           <div class="resource-meta"><span>Flash News</span><span>SoC verification</span></div>
@@ -1907,6 +1914,23 @@ base_driver::type_id::set_inst_override(
         <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. Each story names the facts first, then the view from the bench.</p>
       </div>
       <div class="article-stack">
+        <article class="article" id="article-lauterbach-siemens">
+          <header class="article-heading"><strong>Siemens to acquire Lauterbach</strong><span>SEMICONDUCTOR FLASH NEWS</span></header>
+          <div class="article-body">
+            <div class="reference-copy">
+              <p>December 2, 2026. Siemens signed an agreement on November 30, 2026 to acquire Lauterbach. The transaction is expected to close in the first half of 2027, subject to customary closing conditions and regulatory approvals. Financial terms were not disclosed.</p>
+              <h4>Who Lauterbach is</h4>
+              <p>Lauterbach builds debug and trace tools for embedded software and complex system on chip designs, sold under the TRACE32 name. Its hardware assisted debuggers and real time trace tools work with microprocessors and embedded CPU cores, and they record what the software on the chip actually did, cycle by cycle. The company was founded in 1979 by brothers Lothar and Stephan Lauterbach, is based near Munich, employs around 170 people and serves more than 1,200 customers worldwide.</p>
+              <h4>Why Siemens wants it</h4>
+              <p>Siemens plans to join Lauterbach debug and trace with its own hardware assisted verification portfolio in a single workflow. The stated goal is a unified view of chip and software behavior, so teams can find errors that arise from the interaction between hardware and software earlier in development. The combined solution is meant to let customers develop and verify embedded software well before the physical chip is available. Siemens notes that the two companies already share many customers.</p>
+              <h4>What it means for the verification engineer</h4>
+              <p>Every DV engineer knows where the most expensive bugs are found. They are found after tapeout, on a board in the lab, by a software engineer whose driver hangs and who cannot tell whether the software is wrong or the hardware is. Trace answers half of that question: it shows what the software saw and did. Verification answers the other half: what the hardware was supposed to do, and what it did. The bug usually lives in the gap between those two records, and today those records sit in different tools, owned by different teams, on different timelines.</p>
+              <p>Putting debug, trace and hardware assisted verification on one timeline is a serious attempt to close that gap. It also moves software verification earlier, into the same pre silicon world DV already works in, instead of leaving firmware to be the first real test of the hardware. My caution is the usual one. A unified view helps only if both sides are checked against the same intent. If the trace and the testbench disagree with the specification in the same way, the combined view will look clean and the bug will still ship. The tool can merge the records. Deciding what correct means stays with the engineer.</p>
+              <p class="key-takeaway"><strong>Key takeaway:</strong> verification is expanding again, this time across the hardware and software boundary. The teams who benefit will be the ones who treat software behavior as part of the verification problem before silicon, not as someone else's problem after it.</p>
+              <p>Source: Siemens press release, November 30, 2026. <a href="https://www.design-reuse-embedded.com/news/202611148/siemens-to-expand-portfolio-for-semiconductor-design-and-verification-with-the-planned-acquisition-of-lauterbach/" target="_blank" rel="noopener noreferrer">Read the Siemens announcement</a></p>
+            </div>
+          </div>
+        </article>
         <article class="article" id="article-breker-siemens">
           <header class="article-heading"><strong>Siemens to acquire Breker Verification Systems</strong><span>SEMICONDUCTOR FLASH NEWS</span></header>
           <div class="article-body">
@@ -2289,7 +2313,8 @@ Abinaya Senthil" />
         'uvm-architecture': 'uvm', 'uvm-phases': 'uvm', 'uvm-sequences': 'uvm', 'uvm-tlm': 'uvm', 'uvm-factory': 'uvm', 'uvm-ral': 'uvm', 'uvm-bringup': 'uvm', 'uvm-interviews': 'uvm',
         'spec-001': 'open-specs', 'spec-002': 'open-specs', 'spec-003': 'open-specs', 'spec-004': 'open-specs', 'spec-005': 'open-specs',
         'article-ai-agents': 'ai-verification',
-        'article-breker-siemens': 'flash-news'
+        'article-breker-siemens': 'flash-news',
+        'article-lauterbach-siemens': 'flash-news'
       };
 
       function resolvePage(hash) {
