@@ -1058,6 +1058,7 @@
       <nav aria-label="Primary navigation">
         <a href="#home" data-nav-page="home">Topics</a>
         <a href="#start" data-nav-page="start">Start here</a>
+        <a href="#protocols" data-nav-page="protocols">Protocols</a>
         <a href="#about" data-nav-page="about">About</a>
         <a href="practice/">Practice Lab</a>
       </nav>
@@ -1223,6 +1224,11 @@ Abinaya Senthil" />
           <span class="topic-card-number">Short news, with a view</span><h2>Semiconductor Flash News</h2>
           <p>Short news from the semiconductor world, with what it means for the engineer doing the verification. Latest story: Siemens to acquire Lauterbach.</p>
           <span class="topic-card-action">Read the first story</span>
+        </a>
+        <a class="topic-card" href="#protocols" style="--card-number:'13'">
+          <span class="topic-card-number">Read the waveform</span><h2>Protocols</h2>
+          <p>Full guides to the buses your chip runs on, starting with AHB, from the first transfer to the corners that bite in real designs.</p>
+          <span class="topic-card-action">Open the guides</span>
         </a>
         <a class="topic-card" href="#contact" style="--card-number:'10'">
           <span class="topic-card-number">Start a conversation</span><h2>Contact</h2>
@@ -1961,6 +1967,132 @@ base_driver::type_id::set_inst_override(
       </div>
     </section>
 
+    <section class="section page-panel" id="protocols" data-page="protocols" aria-labelledby="protocols-title" hidden>
+      <div class="section-head">
+        <h2 id="protocols-title">Protocols, from the first transfer to the corners that bite.</h2>
+        <p>The buses inside a chip are contracts, and most protocol bugs are two sides reading the same contract differently. These guides take one protocol at a time and read it the way you read a waveform: signals first, rules second, and the failure each rule protects against always in view. AHB opens the section.</p>
+      </div>
+      <nav class="guide-jump" aria-label="Protocol guides">
+        <a href="#article-ahb-guide">AHB: the all in one guide</a>
+      </nav>
+      <div class="article-stack">
+        <article class="article" id="article-ahb-guide">
+          <header class="article-heading"><strong>AHB, the all in one guide: from your first transfer to the corners that bite</strong><span>PROTOCOLS</span></header>
+          <div class="article-body">
+            <div class="reference-copy">
+              <p>AHB looks simple. That is exactly why it bites. The signal list fits on one slide and a basic transfer takes two cycles, and then a real design hands you a burst that crosses a boundary it should never cross, a slave that answers with an error after you stopped watching, or read data you sampled one cycle too early. This guide is the whole protocol in one place, from your first single transfer to the corners that show up in real systems on chip. I wrote it the way I read waveforms: signals first, rules second, and the failure each rule protects against always in view.</p>
+              <h4>Where AHB sits in the AMBA family</h4>
+              <p>AMBA is the on chip bus family from Arm, and its members split the work by how much performance each part of the chip needs. APB is the simple one: no pipelining, every transfer takes at least two cycles, and it is built for slow control registers and peripherals where area and power matter more than bandwidth. AHB is the workhorse: pipelined, with bursts, connecting processors, DMA engines and memory interfaces. AHB Lite is the single master subset of AHB that most designs actually use. AXI is the high performance end: separate read and write channels and many transactions in flight at once. AXI Lite is the register style subset of AXI, one transaction at a time.</p>
+              <p>When do you pick which? APB for slow peripherals and register banks. AHB or AHB Lite for the main system bus of a small or mid size design, and for DMA movement and memory access at moderate bandwidth. AXI when you need several transactions outstanding, or the bandwidth of a large application processor. AXI Lite when the traffic is plain register reads and writes but the rest of the system already speaks AXI.</p>
+              <h4>The shape of the bus: who is on it</h4>
+              <p>A full AHB system has masters, slaves, a decoder, an arbiter and multiplexors. A master starts transfers: a processor, a DMA engine, anything that needs to move data. A slave answers: a memory, a peripheral, anything that is read or written. The decoder watches the address and selects which slave each transfer belongs to. The arbiter decides which master owns the bus when several ask at once. The multiplexors steer the chosen master signals out to the slaves and the chosen slave responses back. One master is active at a time, and every transfer on the bus belongs to that master.</p>
+              <p>AHB Lite removes the parts a single master system never uses. One master means no arbiter, no request and grant signals, and no need for the RETRY and SPLIT responses that exist to free a shared bus. Most designs you will meet are AHB Lite, and everything in this guide applies to it unless a section says full AHB.</p>
+              <h4>The signals, grouped by job</h4>
+              <p>Learn these and you can read any AHB waveform. The master drives address and control, the slave drives the answer, and two signals carry the data itself.</p>
+              <table class="spec-table"><thead><tr><th>Signal</th><th>Driven by</th><th>What it tells you</th></tr></thead><tbody>
+              <tr><td><code>HCLK</code></td><td>Clock source</td><td>The one clock. Every transfer is timed to its rising edge.</td></tr>
+              <tr><td><code>HRESETn</code></td><td>Reset source</td><td>Active low reset for the whole bus.</td></tr>
+              <tr><td><code>HADDR</code></td><td>Master</td><td>The byte address of the transfer.</td></tr>
+              <tr><td><code>HTRANS</code></td><td>Master</td><td>What kind of beat this is: IDLE, BUSY, NONSEQ or SEQ.</td></tr>
+              <tr><td><code>HWRITE</code></td><td>Master</td><td>High for a write, low for a read.</td></tr>
+              <tr><td><code>HSIZE</code></td><td>Master</td><td>The size of this beat, from byte up to the full data width.</td></tr>
+              <tr><td><code>HBURST</code></td><td>Master</td><td>Single transfer or burst, and which kind of burst.</td></tr>
+              <tr><td><code>HPROT</code></td><td>Master</td><td>Protection information about the access, for example data or instruction, privileged or not.</td></tr>
+              <tr><td><code>HMASTLOCK</code></td><td>Master</td><td>This transfer belongs to a locked sequence that must not be interrupted.</td></tr>
+              <tr><td><code>HWDATA</code></td><td>Master</td><td>Write data, driven during the data phase of a write.</td></tr>
+              <tr><td><code>HRDATA</code></td><td>Slave</td><td>Read data, driven during the data phase of a read.</td></tr>
+              <tr><td><code>HREADY</code></td><td>Slave</td><td>High means the transfer completes at this edge. Low stretches the data phase.</td></tr>
+              <tr><td><code>HRESP</code></td><td>Slave</td><td>The response: OKAY, ERROR, and in full AHB also RETRY and SPLIT.</td></tr>
+              </tbody></table>
+              <h4>Two phases, one pipeline</h4>
+              <p>Every transfer has an address phase and a data phase. The address phase lasts one cycle: the master drives the address and the control signals, and the decoder selects the slave. The data phase follows: write data moves from master to slave, or read data returns, and it ends on the rising edge where HREADY is high. The part that makes AHB fast is that the two phases overlap. While the data phase of the first transfer runs, the address phase of the second transfer is already on the bus. One new transfer can start every cycle even though each transfer takes at least two cycles to finish.</p>
+              <p>That overlap is also why AHB waveforms confuse people at first. The address on the bus in any cycle belongs to the next transfer, not to the data moving beside it. Hold on to that picture and the rest of the protocol falls into place.</p>
+              <h4>One transfer, cycle by cycle</h4>
+              <p>Take a single read. In cycle one, the address phase, the master drives HADDR with the address, HWRITE low, HSIZE with the size and HTRANS set to NONSEQ, which marks this as a transfer on its own. The decoder selects the slave. In cycle two, the data phase, the slave drives HRDATA and holds HREADY high, so on the rising edge that ends cycle two the master takes the data and the transfer is complete. A write runs the same shape with HWRITE high, and the master drives HWDATA during the data phase instead.</p>
+              <p>Notice what did not happen. There is no separate request cycle and no separate acknowledgement cycle. The address phase is the request, and HREADY is the acknowledgement, folded into the data phase. When the master has nothing to do, it drives HTRANS to IDLE and no transfer takes place. A slave that finds itself selected during an IDLE cycle must answer with a zero wait state OKAY response and otherwise ignore the bus.</p>
+              <h4>HTRANS is the narrator</h4>
+              <p>HTRANS tells you what kind of beat the current address phase carries, and it is the first thing I read on a confusing waveform.</p>
+              <ul>
+                <li><strong>IDLE:</strong> the master needs no transfer this cycle.</li>
+                <li><strong>BUSY:</strong> the master is inside a burst but needs a beat to get the next one ready. No data moves, the beat does not count toward the burst length, and the slave answers OKAY and ignores it.</li>
+                <li><strong>NONSEQ:</strong> the first beat of a burst, or a single transfer on its own. The address is new and unrelated to the beat before it.</li>
+                <li><strong>SEQ:</strong> this beat continues the burst before it. The address follows from the previous beat, stepped by the transfer size.</li>
+              </ul>
+              <p>When a waveform confuses you, read HTRANS first. It tells you what the master was thinking before you look at a single data value.</p>
+              <h4>Size, width and byte lanes</h4>
+              <p>HSIZE gives the size of the beat: byte, halfword, word, and wider steps up to the width of the data bus. The bus is most often 32 bits wide, and HSIZE can never name a size wider than the bus. Together, HSIZE and HBURST tell the slave exactly how the address steps from beat to beat.</p>
+              <p>A narrow transfer moves fewer bytes than the bus is wide, and the byte lanes carry it. AHB has no byte enable signals. The address chooses the lane: a byte write to an address that ends in 1 travels on the second byte lane of HWDATA, and read data comes back on the matching lane of HRDATA, where the master picks out its byte. Get the lane rule wrong in a monitor and every narrow transfer looks corrupt while the design is innocent. One more practical note: when a slave is naturally narrower than the bus, something between the master and the slave has to split wide beats into several narrow accesses, and that is one place wait states come from in a system whose block diagram promised none.</p>
+              <h4>HREADY and wait states: the sampling rule</h4>
+              <p>The slave drives HREADY, and HREADY is the brake pedal. While the slave holds it low, the data phase stretches and the slave gets more time. During the stretch, the master must hold the address and control of the next transfer steady, and whatever sits on the read data bus means nothing yet. The transfer completes on the rising edge where HREADY is high, and that is the only cycle in which read data is valid and write data is taken.</p>
+              <p>That gives the sampling rule, the one I check first in any AHB debug: data counts in the cycle HREADY is high, never before. A slave is allowed to ask for time, but not forever. The specification recommends at most 16 wait states on a transfer, so one stuck slave cannot freeze the whole bus.</p>
+              <h4>HRESP: OKAY, ERROR, and the two cycle answer</h4>
+              <p>Most transfers end with an OKAY response, folded into the same cycle where HREADY goes high. ERROR is different, and it takes two cycles, because the master needs time to react. In the first cycle the slave drives ERROR with HREADY low. In the second cycle the slave drives ERROR again with HREADY high, and the transfer ends there. A master that receives an error normally abandons the remaining beats of its burst, either by driving IDLE or by starting something new with NONSEQ.</p>
+              <p>In AHB Lite, HRESP is a single bit: low for OKAY, high for ERROR, and the two cycle shape still applies. Full AHB widens the response and adds two more answers. RETRY tells the master that the slave cannot deal with the transfer yet and the master should present the whole transfer again later. SPLIT says the same, but the slave tells the arbiter when it is ready, so other masters can use the bus in between. Both exist to stop one slow slave from holding a shared bus hostage, and both need support from the arbiter, which is why AHB Lite leaves them out.</p>
+              <h4>Bursts: one promise, many beats</h4>
+              <p>A burst is a run of transfers the master promises in advance, so the slave can prepare: fetch ahead, open a memory page, keep the path ready. SINGLE is one beat and no promise at all. INCR is an incrementing burst of open length: the address steps by the transfer size each beat until the master decides to stop. INCR4, INCR8 and INCR16 are incrementing bursts of exactly 4, 8 or 16 beats. WRAP4, WRAP8 and WRAP16 wrap the address inside a window whose size is the burst length multiplied by the transfer size. Wrapping is made for cache line fills: start part way through the line, run to the end of the window, wrap, and finish with the bytes that came before the start address.</p>
+              <p>One rule nobody may break: a burst must never cross a 1 KB address boundary. Slaves are decoded in blocks of at least 1 KB, so a burst that crossed the boundary could walk into a different slave part way through, and the slave that started the burst would lose the rest of its own transfers. When you see a burst die in the middle for no obvious reason, check its start address and length against that boundary before you check anything else.</p>
+              <p>A master that cannot keep up inside a burst inserts BUSY beats. BUSY costs a cycle, moves no data and does not count toward the burst length. It cannot be the first beat of a burst, and a burst cannot end on BUSY: after a BUSY beat, the burst still owes at least one real beat.</p>
+              <p>Bursts can also end early. In a full AHB system the arbiter can take the bus away, and an error response gives the master its own reason to stop. The promised beats that were never sent simply never happen. When the master comes back, it starts again with NONSEQ, even if it intends to continue where it stopped. A slave must never assume the promised beats will all arrive.</p>
+              <h4>Locked transfers and protection</h4>
+              <p>HMASTLOCK marks a sequence of transfers as locked. While it is set, the arbiter must not hand the bus to another master, and the slave can rely on the sequence completing with nobody slipping in between. This is the tool for a read, modify, write operation on shared state, where another master writing in the middle would corrupt the result. Use it rarely and keep locked sequences short: while one master holds the bus locked, every other master waits.</p>
+              <p>HPROT carries protection information about the transfer: whether it is a data access or an instruction fetch, whether it comes from a privileged mode, and a few related hints. Most simple slaves ignore it completely. Systems with memory protection or a security boundary use it to decide whether the access is allowed at all.</p>
+              <h4>When several masters share the bus</h4>
+              <p>In full AHB, each master asks the arbiter for the bus with its HBUSREQ signal and receives HGRANT when it wins. HMASTER shows which master currently owns the bus. Ownership changes only at points the arbiter chooses, and a master that loses the bus in the middle of a burst stops, then restarts later with NONSEQ. The arbiter also takes part in RETRY and SPLIT responses, parking a master whose slave is busy and letting others through.</p>
+              <p>Multi layer AHB reaches the same goal by a different route. Instead of one shared bus and one arbiter, each master gets its own path toward the slaves through a matrix of multiplexors. Two masters can then talk to two different slaves in the same cycle, and they only collide when both want the same slave. It costs wiring and multiplexors and buys parallel traffic, which is why larger AHB systems are usually built this way, with AHB Lite masters and slaves at the edges.</p>
+              <h4>Where AHB bugs hide</h4>
+              <ul>
+                <li>Sampling read data while HREADY is low, and filing the value from the wrong cycle as the answer.</li>
+                <li>Letting address or control change during a wait state, so the slave sees a different transfer than the master sent.</li>
+                <li>A burst that quietly crosses the 1 KB boundary and walks into the next slave.</li>
+                <li>A BUSY beat placed as the first beat of a burst, or a burst that ends on BUSY and never delivers its final beat.</li>
+                <li>Treating ERROR as a one cycle response and missing that the transfer ends in the second cycle.</li>
+                <li>Assuming a burst always completes, when arbitration or an error can end it early.</li>
+                <li>A checker that watches HWDATA in the address phase, one cycle before the data belongs there.</li>
+              </ul>
+              <p>Every one of these passes a casual test with a fast, polite slave. Every one of them shows up in the first week that a slow slave, a second master or an error case joins the bench. That is why the checks matter more than the traffic.</p>
+              <p class="key-takeaway"><strong>Key takeaway:</strong> the address phase promises, the data phase delivers, HREADY decides when the delivery counts, and nearly every AHB bug is a promise the two sides read differently.</p>
+              <h4>Keep going</h4>
+              <p>If this guide earned a place in your bookmarks, the <a href="#library">SiliconDV library</a> gives the same treatment to the ideas around the bus: assertions, coverage, CDC and debug method, each with an example worth trying at your own desk. New guides go out in the weekly note before they appear anywhere else. Joining is free and takes one email address: the signup form sits at the foot of this page, and everything here stays free to read whether you join or not.</p>
+            </div>
+            <div>
+              <div class="code-block"><button class="copy-btn" type="button">Copy</button><pre><code>// Address and control hold steady while a slave inserts wait states
+a_stable_in_wait: assert property (@(posedge HCLK)
+  disable iff (!HRESETn)
+  (!HREADY &amp;&amp; HTRANS[1]) |=&gt; $stable(HADDR) &amp;&amp; $stable(HTRANS)
+    &amp;&amp; $stable(HWRITE) &amp;&amp; $stable(HSIZE) &amp;&amp; $stable(HBURST));
+
+// Read data only counts in the cycle HREADY is high
+a_read_data_valid: assert property (@(posedge HCLK)
+  disable iff (!HRESETn)
+  (HTRANS[1] &amp;&amp; !HWRITE &amp;&amp; HREADY) |-&gt; !$isunknown(HRDATA));</code></pre></div>
+              <div class="code-block"><button class="copy-btn" type="button">Copy</button><pre><code>// A burst never crosses a 1 KB boundary: every SEQ beat
+// stays in the same 1 KB page as the beat before it
+a_no_1kb_cross: assert property (@(posedge HCLK)
+  disable iff (!HRESETn)
+  (HTRANS == SEQ) |-&gt; (HADDR[31:10] == $past(HADDR[31:10])));
+
+// An ERROR response finishes in its second cycle:
+// ERROR with HREADY low first, then ERROR with HREADY high
+a_error_two_cycles: assert property (@(posedge HCLK)
+  disable iff (!HRESETn)
+  ((HRESP == ERROR) &amp;&amp; !HREADY) |=&gt; ((HRESP == ERROR) &amp;&amp; HREADY));</code></pre></div>
+              <div class="mini-example"><strong>Adapting these:</strong> the checks assume an AHB Lite style interface, where HRESP is a single bit and ERROR is its high value. On a full AHB bus the response is wider and includes RETRY and SPLIT. Change the comparison to match your interface and keep the shape of each check. Every assertion here is a starting point: prove each one can fail on a broken trace before you trust it on a passing one.</div>
+            </div>
+            <ol>
+              <li><strong>Sample on HREADY:</strong> monitors take read data only in the cycle HREADY is high, and the scoreboard never counts a beat before that edge.</li>
+              <li><strong>Hold through wait states:</strong> address, HTRANS, HWRITE, HSIZE and HBURST stay stable from the first wait state until the completing edge.</li>
+              <li><strong>Count every burst:</strong> the beats that arrive match what HBURST promised, with BUSY beats present but never counted.</li>
+              <li><strong>Watch the 1 KB line:</strong> no burst crosses a 1 KB boundary, including wrapping bursts near the top of their window.</li>
+              <li><strong>Give errors two cycles:</strong> the ERROR response completes in its second cycle, and beats the master abandons are restarted later with NONSEQ, never resumed as SEQ.</li>
+              <li><strong>Test early endings:</strong> bursts end early under arbitration and after errors, and slaves stay consistent when promised beats never arrive.</li>
+              <li><strong>Slow the slave down:</strong> run the suite again with a slave that inserts wait states of several lengths, on reads and on writes. Polite zero wait traffic hides most AHB bugs.</li>
+              <li><strong>Lock with care:</strong> locked sequences complete with no other master in between, and no locked sequence runs long enough to stall the whole system.</li>
+            </ol>
+          </div>
+        </article>
+      </div>
+    </section>
+
     <section class="section page-panel" id="reference" data-page="reference" aria-labelledby="reference-title" hidden>
       <span class="chapter-mark" aria-hidden="true">VII</span>
       <svg class="circuit-rule" viewBox="0 0 280 28" aria-hidden="true"><path d="M1 14h44l9-9h46l14 18h53l12-9h100" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="45" cy="14" r="3" fill="var(--bg)" stroke="currentColor"/><circle cx="100" cy="5" r="3" fill="var(--bg)" stroke="currentColor"/><circle cx="167" cy="23" r="3" fill="var(--bg)" stroke="currentColor"/></svg>
@@ -2334,6 +2466,7 @@ Abinaya Senthil" />
         'ai-verification': 'AI in Verification',
         'flash-news': 'Semiconductor Flash News',
         library: 'Library',
+        protocols: 'Protocols',
         reference: 'Quick Reference',
         practice: 'Practice Workshop',
         about: 'About',
@@ -2347,6 +2480,7 @@ Abinaya Senthil" />
         'uvm-architecture': 'uvm', 'uvm-phases': 'uvm', 'uvm-sequences': 'uvm', 'uvm-tlm': 'uvm', 'uvm-factory': 'uvm', 'uvm-ral': 'uvm', 'uvm-bringup': 'uvm', 'uvm-interviews': 'uvm',
         'spec-001': 'open-specs', 'spec-002': 'open-specs', 'spec-003': 'open-specs', 'spec-004': 'open-specs', 'spec-005': 'open-specs',
         'article-ai-agents': 'ai-verification',
+        'article-ahb-guide': 'protocols',
         'article-breker-siemens': 'flash-news',
         'article-lauterbach-siemens': 'flash-news'
       };
